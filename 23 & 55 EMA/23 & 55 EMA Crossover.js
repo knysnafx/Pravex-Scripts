@@ -1,38 +1,41 @@
-# 23 & 55 EMA Close Signals
+// Pravex script v1
+indicator("23 & 55 EMA Close Signals", overlay=true, pine = true)
 
-A clean, non-repainting Pravex Script v1 indicator (`pine = true`) converted from Pine Script™ v6 that plots the **23 EMA** and **55 EMA**, marks **confirmed closed-bar** crossovers with `BUY` / `SELL` signals, and optionally requires the candle to close beyond both moving averages for added confirmation.
+// --- Inputs ---
+fastLen = input.int(23, name="Fast EMA Length", min=1)
+slowLen = input.int(55, name="Slow EMA Length", min=1)
+requireCloseConfirm = input.bool(true, name="Require Close Beyond Both EMAs")
 
-![23 & 55 EMA Close Signals](https://github.com/knysnafx/Pravex-Scripts/blob/main/23%20%26%2055%20EMA/Pravex%20-%2023%20%26%2055%20EMA.PNG?raw=1)
+// --- Calculate EMAs ---
+ema23 = ema(close, fastLen)
+ema55 = ema(close, slowLen)
 
-## Features
+// Compute crosses at global scope (avoids v6 lazy-evaluation issues)
+emaCrossUp   = crossUp(ema23, ema55)
+emaCrossDown = crossDown(ema23, ema55)
 
-- **Dual EMA Crossover Engine:** Plots the customizable fast (`23 EMA`, cyan `#00b0ff`) and slow (`55 EMA`, orange `#ff9800`) exponential moving averages.
-- **Close Confirmation Filter:** Optional toggle requiring price to close strictly above both EMAs for a `BUY` signal and strictly below both EMAs for a `SELL` signal.
-- **Non-Repainting Closed-Bar Logic:** Evaluates crossovers at global scope (avoiding lazy-evaluation issues) and fires signals strictly on confirmed closed bars (`isClosed`).
-- **Chart Markers:** Plots green upward markers (`BUY`) below the bar and red downward markers (`SELL`) above the bar.
-- **Alerts:** Includes named alert definitions for Buy and Sell crossovers plus dynamic `alert()` messages on confirmed signals.
+// Close confirmation on confirmed (closed) bars
+buyCloseOk  = not requireCloseConfirm or (close > ema23 and close > ema55)
+sellCloseOk = not requireCloseConfirm or (close < ema23 and close < ema55)
 
-## How to Install
+buySignal  = isClosed and emaCrossUp and buyCloseOk
+sellSignal = isClosed and emaCrossDown and sellCloseOk
 
-1. Open **Pravex** and load any chart.
-2. Open the **Script Editor** panel.
-3. Click **New** / **Create indicator**.
-4. Upload or paste the contents of [`23 & 55 EMA Crossover.js`](https://github.com/knysnafx/Pravex-Scripts/blob/main/23%20%26%2055%20EMA/23%20%26%2055%20EMA%20Crossover.js) into the editor.
-5. Click **Save** and name it `23 & 55 EMA Close Signals`.
-6. Click **Add to chart**.
+// --- Plot EMAs ---
+line(ema23, name="23 EMA", color=#00b0ff, width=2)
+line(ema55, name="55 EMA", color=#ff9800, width=2)
 
-## Configuration Options
+// --- Plot Buy & Sell Markers on Chart ---
+mark(buySignal, "BUY", #00c853, shape = 'up', place = 'below', textColor = #00c853, size = 'm', name = "Buy Signal")
 
-| Setting | Default | Description |
-| :--- | :--- | :--- |
-| **Fast EMA Length** | `23` | Lookback period for the fast exponential moving average (min `1`). |
-| **Slow EMA Length** | `55` | Lookback period for the slow exponential moving average (min `1`). |
-| **Require Close Beyond Both EMAs** | `true` | `true` requires the candle close to be above both EMAs (Buy) or below both (Sell). |
+mark(sellSignal, "SELL", #ff1744, shape = 'down', place = 'above', textColor = #ff1744, size = 'm', name = "Sell Signal")
 
-## Alerts Setup
+// --- Alerts ---
+alert(buySignal, "BUY signal on {{ticker}} ({{interval}}) at close {{close}} — 23 EMA crossed above 55 EMA.", name = "23/55 EMA Buy (Close)")
+alert(sellSignal, "SELL signal on {{ticker}} ({{interval}}) at close {{close}} — 23 EMA crossed below 55 EMA.", name = "23/55 EMA Sell (Close)")
 
-You can configure alerts in two ways on **closed bars only**:
-1. **Named Alert Conditions:** Select `23/55 EMA Buy (Close)` or `23/55 EMA Sell (Close)` in Pravex's alert manager.
-2. **Dynamic Alerts:** Enable conditional alert triggers to receive messages like:
-   ```text
-   BUY EURUSD (15) at close 1.08450
+if buySignal
+    alert("BUY {{ticker}} (" + timeframe + ") at close " + text(close))
+
+if sellSignal
+    alert("SELL {{ticker}} (" + timeframe + ") at close " + text(close))
