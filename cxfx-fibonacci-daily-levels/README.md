@@ -1,4 +1,4 @@
-# cjfx Fibonacci & Daily Levels
+# cxfx Fibonacci & Daily Levels
 
 A Pravex Script v1 (`pine = true`) overlay indicator that combines **session-aware daily levels** (`PDH`, `PDL`, `DH`, `50% DH-DL`, `DL`), **Fibonacci / OTE swing boxes** (`0.62`, `0.705`, `0.785`), and **Fair Value Gap (FVG) / opposite-polarity overlap significance zones** on the chart.
 
@@ -16,7 +16,7 @@ A Pravex Script v1 (`pine = true`) overlay indicator that combines **session-awa
 1. Open **Pravex** and load any chart.
 2. Open the **Script Editor** panel.
 3. Click **New** / **Create indicator**.
-4. Copy or upload the indicator script from [`cxfx-fibonacci-daily-levels`](https://github.com/knysnafx/Pravex-Scripts/tree/main/cxfx-fibonacci-daily-levels) into the editor.
+4. Copy or upload [`cxfx-fibonacci-daily-levels.js`](https://github.com/knysnafx/Pravex-Scripts/blob/main/cxfx-fibonacci-daily-levels/cxfx-fibonacci-daily-levels.js) into the editor.
 5. Click **Save** and name it `cxfx Fibonacci & Daily Levels`.
 6. Click **Add to chart**.
 
