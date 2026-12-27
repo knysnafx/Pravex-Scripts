@@ -1,38 +1,25 @@
-# 23 & 55 EMA Crossover Signals
+# Pravex Scripts
 
-A clean, non-repainting Pravex Script v1 indicator (`pine = true`) converted from Pine Script™ v6 that plots the **23 EMA** and **55 EMA**, marks **confirmed closed-bar** crossovers with `BUY` / `SELL` signals, and optionally requires the candle to close beyond both moving averages for added confirmation.
+A curated collection of TradingView Pine Script™ v6 indicators ported and organized for **Pravex** (`pravex.app`), a browser-based charting platform with built-in custom scripting, intraday replay, and multi-chart workflows.
 
-![23 & 55 EMA Close Signals](https://github.com/knysnafx/Pravex-Scripts/blob/main/23%20%26%2055%20EMA/Pravex%20-%2023%20%26%2055%20EMA.PNG?raw=1)
+## About Pravex
 
-## Features
+Pravex is a lightweight web charting workspace built for traders who want core charting, replay, and custom indicators without heavy paywall friction. Highlights of the platform include:
 
-- **Dual EMA Crossover Engine:** Plots the customizable fast (`23 EMA`, cyan `#00b0ff`) and slow (`55 EMA`, orange `#ff9800`) exponential moving averages.
-- **Close Confirmation Filter:** Optional toggle requiring price to close strictly above both EMAs for a `BUY` signal and strictly below both EMAs for a `SELL` signal.
-- **Non-Repainting Closed-Bar Logic:** Evaluates crossovers at global scope (avoiding lazy-evaluation issues) and fires signals strictly on confirmed closed bars (`isClosed`).
-- **Chart Markers:** Plots green upward markers (`BUY`) below the bar and red downward markers (`SELL`) above the bar.
-- **Alerts:** Includes named alert definitions for Buy and Sell crossovers plus dynamic `alert()` messages on confirmed signals.
+- **Markets & Chart Types:** Spot metals (such as gold and silver), oil, major indices, forex/crypto pairs, custom timeframes, and second, tick, range, footprint, volume profile, and TPO views.
+- **Custom Scripting:** Write and run custom indicators in Pravex Script (JavaScript-style syntax, with Pine-compatibility options in your ported scripts).
+- **Workflow & Replay:** Intraday bar replay, multi-chart layouts (up to 16 synced charts), price/indicator alerts, trade journaling, and position-size calculation.
+- **Saved Layouts:** Persistent chart setups and indicators across sessions.
 
-## How to Install
+> Note: Feature availability, limits, and exact script-editor APIs can evolve—always verify syntax and alert behavior inside your Pravex build.
 
-1. Open **Pravex** and load any chart.
-2. Open the **Script Editor** panel.
-3. Click **New** / **Create indicator**.
-4. Upload or paste the contents of [`23 & 55 EMA Crossover.js`](https://github.com/knysnafx/Pravex-Scripts/blob/main/23%20%26%2055%20EMA/23%20%26%2055%20EMA%20Crossover.js) into the editor.
-5. Click **Save** and name it `23 & 55 EMA Close Signals`.
-6. Click **Add to chart**.
+## Why This Repository Exists
 
-## Configuration Options
+TradingView Pine Script™ v6 indicators do not always paste cleanly into Pravex without adjusting declarations, inputs, cross helpers, plot/marker calls, or alert signatures. This repository maintains:
 
-| Setting | Default | Description |
-| :--- | :--- | :--- |
-| **Fast EMA Length** | `23` | Lookback period for the fast exponential moving average (min `1`). |
-| **Slow EMA Length** | `55` | Lookback period for the slow exponential moving average (min `1`). |
-| **Require Close Beyond Both EMAs** | `true` | `true` requires the candle close to be above both EMAs (Buy) or below both (Sell). |
-
-## Alerts Setup
-
-You can configure alerts in two ways on **closed bars only**:
-1. **Named Alert Conditions:** Select `23/55 EMA Buy (Close)` or `23/55 EMA Sell (Close)` in Pravex's alert manager.
-2. **Dynamic Alerts:** Enable conditional alert triggers to receive messages like:
-   ```text
-   BUY EURUSD (15) at close 1.08450
+1. **Pravex-ready ports** of your existing indicators (starting with an 8-script conversion batch).
+2. **Side-by-side visual proof** using Pravex chart screenshots so you can spot rendering or signal differences immediately.
+3. **Consistent documentation** per indicator so each folder is self-contained.
+    ├── README.md
+    ├── 23 & 55 EMA Crossover.js
+    └── Pravex - 23 & 55 EMA.PNG
