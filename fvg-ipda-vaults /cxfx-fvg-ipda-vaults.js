@@ -1,5 +1,5 @@
 // Pravex script v1
-indicator("cxfx FVG & IPDA 20/40/60 Vaults", overlay = true, short = "cxfx FVG", pine = true)
+indicator("cxfx FVG & IPDA 20/40/60 Vaults", overlay = true, short = "FVG & IPDA 20/40/60 Vaults", pine = true)
 
 // ============================================================================
 // 1. INPUTS (SAST Default / NY Option + Text Size Dropdown)
