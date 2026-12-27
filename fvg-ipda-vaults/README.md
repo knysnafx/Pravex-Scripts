@@ -2,7 +2,7 @@
 
 A Pravex Script v1 (`pine = true`, short name `FVG & IPDA 20/40/60 Vaults`) overlay indicator that combines **dynamic Fair Value Gap (FVG) scanning and overlap zones**, **IPDA 20/40/60-day institutional data ranges**, and an explicit **00:00 SAST / NY Daily Opening Price** anchor.
 
-![cxfx FVG & IPDA 20/40/60 Vaults](https://github.com/knysnafx/Pravex-Scripts/blob/main/<FOLDER_NAME>/<IMAGE_NAME>.PNG?raw=1)
+![cxfx FVG & IPDA 20/40/60 Vaults](https://github.com/knysnafx/Pravex-Scripts/blob/main/fvg-ipda-vaults/pravexFVG_IPDA.PNG?raw=1)
 
 ## Features
 
@@ -17,7 +17,7 @@ A Pravex Script v1 (`pine = true`, short name `FVG & IPDA 20/40/60 Vaults`) over
 1. Open **Pravex** and load any chart.
 2. Open the **Script Editor** panel.
 3. Click **New** / **Create indicator**.
-4. Copy or upload [`<SCRIPT_NAME>.js`](https://github.com/knysnafx/Pravex-Scripts/blob/main/<FOLDER_NAME>/<SCRIPT_NAME>.js) into the editor.
+4. Copy or upload [`cxfx-fvg-ipda-vaults.js`](https://github.com/knysnafx/Pravex-Scripts/blob/main/fvg-ipda-vaults/cxfx-fvg-ipda-vaults.js) into the editor.
 5. Click **Save** and name it `cxfx FVG & IPDA 20/40/60 Vaults`.
 6. Click **Add to chart**.
 
@@ -49,8 +49,7 @@ This script focuses on visual institutional structure and does not declare `aler
 
 ## Notes
 
-- Converted for **Pravex Script v1** (`pine = true`).
-- Replace `<FOLDER_NAME>`, `<SCRIPT_NAME>.js`, and `<IMAGE_NAME>.PNG` with your exact GitHub repository paths once uploaded.
+- Converted for **Pravex Script v1** (`pine = true`) and placed in `fvg-ipda-vaults/`.
 - IPDA vaults pull closed daily values (`[1]`) to prevent intraday repainting; labels automatically stack vertically when prices cluster closely together.
 
 ## License
