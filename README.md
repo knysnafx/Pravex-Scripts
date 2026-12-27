@@ -2,13 +2,6 @@
 
 A Pravex indicator script that plots 23-period and 55-period Exponential Moving Averages (EMAs) on the chart and emits confirmed **BUY** / **SELL** crossover signals backed by close-price confirmation and alert triggers.
 
-## Folder Structure
-
-```text
-pravex-23-55-ema-close-signals/
-├── README.md
-└── ema_23_55_close_signals.pravex.js
-```
 
 ## Indicator Overview
 
