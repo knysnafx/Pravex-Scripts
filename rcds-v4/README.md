@@ -2,7 +2,7 @@
 
 A Pravex Script v1 (`pine = true`, short name `RCDS v4`) overlay indicator that combines an **RSI-centered Bollinger (`RCDS`) oscillator**, **multi-timeframe confluence alignment** (`Pro`, `New`, `Beginner`, and `Manual` trigger modes), **closed-bar `BUY` / `SELL` chart labels**, dual alert triggers, and an optimized **bottom-right multi-timeframe dashboard**.
 
-![RCDS v4](https://github.com/knysnafx/Pravex-Scripts/blob/main/<FOLDER_NAME>/<IMAGE_NAME>.PNG?raw=1)
+![RCDS v4](https://github.com/knysnafx/Pravex-Scripts/blob/main/rcds-v4/pravexRCDS_v4.PNG?raw=1)
 
 ## Features
 
@@ -21,7 +21,7 @@ A Pravex Script v1 (`pine = true`, short name `RCDS v4`) overlay indicator that 
 1. Open **Pravex** and load any chart.
 2. Open the **Script Editor** panel.
 3. Click **New** / **Create indicator**.
-4. Copy or upload [`<SCRIPT_NAME>.js`](https://github.com/knysnafx/Pravex-Scripts/blob/main/<FOLDER_NAME>/<SCRIPT_NAME>.js) into the editor.
+4. Copy or upload [`cxfx-rcds-v4.js`](https://github.com/knysnafx/Pravex-Scripts/blob/main/rcds-v4/cxfx-rcds-v4.js) into the editor.
 5. Click **Save** and name it `RCDS v4`.
 6. Click **Add to chart**.
 
