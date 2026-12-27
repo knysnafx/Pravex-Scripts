@@ -2,7 +2,7 @@
 
 A Pravex Script v1 (`pine = true`) overlay indicator that automatically detects and tracks **Bullish** (`open > close[1]`) and **Bearish** (`open < close[1]`) Volume Imbalances (VIs), extends unmitigated zones forward in real time, and optionally retains mitigated zones with faded styling.
 
-![cxfx Volume Imbalances](https://github.com/knysnafx/Pravex-Scripts/blob/main/<FOLDER_NAME>/<IMAGE_NAME>.PNG?raw=1)
+![cxfx Volume Imbalances](https://github.com/knysnafx/Pravex-Scripts/blob/main/cxfx-volume-imbalances/pravexVolume_Imbalances.PNG?raw=1)
 
 ## Features
 
@@ -17,7 +17,7 @@ A Pravex Script v1 (`pine = true`) overlay indicator that automatically detects 
 1. Open **Pravex** and load any chart.
 2. Open the **Script Editor** panel.
 3. Click **New** / **Create indicator**.
-4. Copy or upload [`<SCRIPT_NAME>.js`](https://github.com/knysnafx/Pravex-Scripts/blob/main/<FOLDER_NAME>/<SCRIPT_NAME>.js) into the editor.
+4. Copy or upload [`cxfx-volume-imbalances.js`](https://github.com/knysnafx/Pravex-Scripts/blob/main/cxfx-volume-imbalances/cxfx-volume-imbalances.js) into the editor.
 5. Click **Save** and name it `cxfx Volume Imbalances`.
 6. Click **Add to chart**.
 
@@ -38,8 +38,7 @@ This script focuses on visual chart structure and does not declare `alert()` tri
 
 ## Notes
 
-- Converted for **Pravex Script v1** (`pine = true`).
-- Replace `<FOLDER_NAME>`, `<SCRIPT_NAME>.js`, and `<IMAGE_NAME>.PNG` with your exact GitHub repository paths once uploaded.
+- Converted for **Pravex Script v1** (`pine = true`) and placed in `cxfx-volume-imbalances/`.
 - Original Pine Script® code is subject to the terms of the [Mozilla Public License 2.0](https://mozilla.org/MPL/2.0/).
 
 ## License
