@@ -16,10 +16,3 @@ Pravex is a lightweight web charting workspace built for traders who want core c
 ## Why This Repository Exists
 
 TradingView Pine Script™ v6 indicators do not always paste cleanly into Pravex without adjusting declarations, inputs, cross helpers, plot/marker calls, or alert signatures. This repository maintains:
-
-1. **Pravex-ready ports** of your existing indicators (starting with an 8-script conversion batch).
-2. **Side-by-side visual proof** using Pravex chart screenshots so you can spot rendering or signal differences immediately.
-3. **Consistent documentation** per indicator so each folder is self-contained.
-    ├── README.md
-    ├── 23 & 55 EMA Crossover.js
-    └── Pravex - 23 & 55 EMA.PNG
