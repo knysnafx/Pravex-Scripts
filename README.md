@@ -1,4 +1,4 @@
-# 23 & 55 EMA Close Signals
+# 23 & 55 EMA Crossover Signals
 
 A clean, non-repainting Pravex Script v1 indicator (`pine = true`) converted from Pine Script™ v6 that plots the **23 EMA** and **55 EMA**, marks **confirmed closed-bar** crossovers with `BUY` / `SELL` signals, and optionally requires the candle to close beyond both moving averages for added confirmation.
 
