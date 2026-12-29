@@ -4,10 +4,10 @@
 // https://creativecommons.org/licenses/by-nc-sa/4.0/
 // © QuantAlgo
 
-indicator("cxfx 9 & 21 EMA Break & Retest + Kalman Velocity Channel", overlay = true, short = "9/21 EMA + Kalman", pine = true)
+indicator("cxfx 9/21 EMA Break & Retest + Kalman Velocity Channel + Liquidity", overlay = true, pine = true)
 
 // ============================================================================
-// 1. EMA, LEVEL, SESSION & B&R INPUTS
+// 1. EMA, LEVEL, SESSION, LIQUIDITY & B&R INPUTS
 // ============================================================================
 grp_ema = "EMAs (9 / 21 / 33 / 50 / 200)"
 fastLen      = input.int(9,    "9 EMA (Fast)",             min = 1, max = 200,  group = grp_ema)
@@ -37,14 +37,26 @@ showDailySR   = input.bool(true, "Daily S/R Pivots", group = grp_lvl)
 srPivLen      = input.int(3, "Daily Pivot Lookback", min = 1, max = 20, group = grp_lvl)
 dayLines      = input.bool(true, "Plot Levels Only For Current Trading Day", group = grp_lvl)
 
+grp_liq = "Liquidity (BSL / SSL — 4H & Daily)"
+showLiq        = input.bool(true,  "Show BSL / SSL Liquidity", group = grp_liq)
+show4hLiq      = input.bool(true,  "4H Liquidity (Lighter Shade)", group = grp_liq)
+showDailyLiq   = input.bool(true,  "Daily Liquidity (Deeper Shade)", group = grp_liq)
+liqPivLen      = input.int(3,      "Pivot Strength (Bars)", min = 1, max = 15, group = grp_liq)
+liqMaxKeep     = input.int(5,      "Max Levels Kept Per Side/TF", min = 2, max = 15, group = grp_liq)
+eqTolAtr       = input.float(0.35, "Equal H/L Tolerance (x ATR)", min = 0.05, max = 2.0, step = 0.05, group = grp_liq)
+showEqZones    = input.bool(true,  "Shade Equal H/L Zones", group = grp_liq)
+showLiqLabels  = input.bool(true,  "Show BSL/SSL Labels", group = grp_liq)
+liqExtendBars  = input.int(25,     "Extend Lines Forward (Bars)", min = 1, max = 200, group = grp_liq)
+includeLiqInTP = input.bool(true,  "Include BSL/SSL in TP Targets", group = grp_liq)
+
 grp_sess = "Session Clock & Ranges (SAST / NY)"
 tzMode      = input("SAST", "Clock Reference", options = ["SAST", "NY"], group = grp_sess)
 pmSession   = input.session("1100-1525", "Premarket Window (HHMM-HHMM)", group = grp_sess)
-showAsiaHL  = input.bool(true, "Show Asia High / Low / EQ", group = grp_sess)
+showAsiaHL  = input.bool(true, "Asia High / Low / EQ", group = grp_sess)
 asiaSess    = input.session("0100-0900", "Asia Session (HHMM-HHMM)", group = grp_sess)
-showLonHL   = input.bool(true, "Show London High / Low / EQ", group = grp_sess)
+showLonHL   = input.bool(true, "London High / Low / EQ", group = grp_sess)
 lonSess     = input.session("0900-1500", "London Session (HHMM-HHMM)", group = grp_sess)
-showNyHL    = input.bool(true, "Show NY High / Low / EQ", group = grp_sess)
+showNyHL    = input.bool(true, "NY High / Low / EQ", group = grp_sess)
 nySess      = input.session("1500-2200", "NY Session (HHMM-HHMM)", group = grp_sess)
 tradeSess   = input.session("0500-2300", "Active Trade Window", group = grp_sess)
 useSessGate = input.bool(false, "Only Trigger Inside Trade Window", group = grp_sess)
@@ -103,7 +115,6 @@ f_daily_pivots(plen) =>
 [ydHigh, ydLow]     = f_daily_hl()
 [dPivHigh, dPivLow] = f_daily_pivots(srPivLen)
 
-// Only spend drawing budget on recent bars (avoids timeouts on long history)
 drawRecent = isLast or (lastIndex - index <= 500)
 
 dayKey = year(tzStr) * 10000 + month(tzStr) * 100 + day(tzStr)
@@ -125,7 +136,6 @@ keep lSup    = na
 keep lblYdHigh = na
 keep lblYdLow  = na
 
-// Premarket High / Low tracker
 inPm     = session(pmSession, tzStr)
 newPmDay = inPm and not inPm[1]
 
@@ -145,7 +155,6 @@ else if inPm
     pmHigh     = pmCurrHigh
     pmLow      = pmCurrLow
 
-// Asia Session
 inAsia = session(asiaSess, tzStr)
 keep asiaHigh     = na
 keep asiaLow      = na
@@ -155,13 +164,12 @@ keep asiaEndBar   = na
 keep boxAsia      = na
 keep lAsiaHigh    = na
 keep lAsiaLow     = na
-keep lAsiaMid    = na
+keep lAsiaMid     = na
 keep lblAsiaHigh  = na
 keep lblAsiaLow   = na
 keep lblAsiaEq    = na
 keep lblAsiaMid   = na
 
-// London Session
 inLon = session(lonSess, tzStr)
 keep lonHigh     = na
 keep lonLow      = na
@@ -177,7 +185,6 @@ keep lblLonLow   = na
 keep lblLonEq    = na
 keep lblLonMid   = na
 
-// NY Session
 inNy = session(nySess, tzStr)
 keep nyHigh     = na
 keep nyLow      = na
@@ -280,7 +287,6 @@ if not na(dPivLow)
     if dayLines
         lSup = na
 
-// Helper functions
 f_sync_day_line(ln, enabled, price, startBar, col, styleMode) =>
     out = ln
     if enabled and not na(price) and not na(startBar)
@@ -363,11 +369,11 @@ if drawRecent
 
     lLonHigh  = f_sync_day_line(lLonHigh,  showLonBox,  lonHigh,  lonSegStart,  lonCol,  "dotted")
     lLonLow   = f_sync_day_line(lLonLow,   showLonBox,  lonLow,   lonSegStart,  lonCol,  "dotted")
-    lLonMid   = f_sync_day_line(lLonMid,  showLonBox,  lonMid,   lonSegStart,  lonCol,  "dashed")
+    lLonMid   = f_sync_day_line(lLonMid,   showLonBox,  lonMid,   lonSegStart,  lonCol,  "dashed")
 
     lNyHigh   = f_sync_day_line(lNyHigh,   showNyBox,   nyHigh,   nySegStart,   nyCol,   "dotted")
     lNyLow    = f_sync_day_line(lNyLow,    showNyBox,   nyLow,    nySegStart,   nyCol,   "dotted")
-    lNyMid    = f_sync_day_line(lNyMid,    showNyBox,   nyMid,   nySegStart,   nyCol,   "dashed")
+    lNyMid    = f_sync_day_line(lNyMid,    showNyBox,   nyMid,    nySegStart,   nyCol,   "dashed")
 
     boxAsia = f_sync_session_box(boxAsia, showAsiaBox, asiaStartBar, asiaEndBar, asiaHigh, asiaLow, fade(#90a4ae, 25), asiaCol)
     boxLon  = f_sync_session_box(boxLon,  showLonBox,  lonStartBar,  lonEndBar,  lonHigh,  lonLow,  fade(#ffb74d, 20), lonCol)
@@ -375,24 +381,149 @@ if drawRecent
 
     lblAsiaMid = f_sync_session_mid_label(lblAsiaMid, showAsiaBox, asiaStartBar, asiaEndBar, asiaMid, "ASIA",     #1b5e20)
     lblLonMid  = f_sync_session_mid_label(lblLonMid,  showLonBox,  lonStartBar,  lonEndBar,  lonMid,  "LONDON",   #e65100)
-    lblNyMid   = f_sync_session_mid_label(lblNyMid,   showNyBox,   nyStartBar,  nyEndBar,   nyMid,   "NEW YORK", #004d40)
+    lblNyMid   = f_sync_session_mid_label(lblNyMid,   showNyBox,   nyStartBar,   nyEndBar,   nyMid,   "NEW YORK", #004d40)
 
-// Right-side price labels ONLY on the last bar (major speedup)
 if isLast
     lblBar = index + 1
-    lblYdHigh   = f_sync_lvl_label(lblYdHigh,   showYdHL and showLvlLabels,                  dayYdHigh, lblBar, ydCol,   "PDH")
-    lblYdLow    = f_sync_lvl_label(lblYdLow,    showYdHL and showLvlLabels,                  dayYdLow,  lblBar, ydCol,   "PDL")
+    lblYdHigh   = f_sync_lvl_label(lblYdHigh,   showYdHL and showLvlLabels,                 dayYdHigh, lblBar, ydCol,   "PDH")
+    lblYdLow    = f_sync_lvl_label(lblYdLow,    showYdHL and showLvlLabels,                 dayYdLow,  lblBar, ydCol,   "PDL")
     lblAsiaHigh = f_sync_lvl_label(lblAsiaHigh, showAsiaHL and showLvlLabels and asiaStarted, asiaHigh, lblBar, asiaCol, "ASH")
     lblAsiaEq   = f_sync_lvl_label(lblAsiaEq,   showAsiaHL and showLvlLabels and asiaStarted, asiaMid,  lblBar, asiaCol, "AS EQ")
     lblAsiaLow  = f_sync_lvl_label(lblAsiaLow,  showAsiaHL and showLvlLabels and asiaStarted, asiaLow,  lblBar, asiaCol, "ASL")
     lblLonHigh  = f_sync_lvl_label(lblLonHigh,  showLonHL and showLvlLabels and lonStarted,   lonHigh,  lblBar, lonCol,  "LOH")
     lblLonEq    = f_sync_lvl_label(lblLonEq,    showLonHL and showLvlLabels and lonStarted,   lonMid,   lblBar, lonCol,  "LO EQ")
     lblLonLow   = f_sync_lvl_label(lblLonLow,   showLonHL and showLvlLabels and lonStarted,   lonLow,   lblBar, lonCol,  "LOL")
-    lblNyHigh   = f_sync_lvl_label(lblNyHigh,   showNyHL and showLvlLabels and nyStarted,     nyHigh, lblBar, nyCol,   "NYH")
-    lblNyEq     = f_sync_lvl_label(lblNyEq,     showNyHL and showLvlLabels and nyStarted,     nyMid,  lblBar, nyCol,   "NY EQ")
-    lblNyLow    = f_sync_lvl_label(lblNyLow,   showNyHL and showLvlLabels and nyStarted,     nyLow,  lblBar, nyCol,   "NYL")
+    lblNyHigh   = f_sync_lvl_label(lblNyHigh,   showNyHL and showLvlLabels and nyStarted,     nyHigh,   lblBar, nyCol,   "NYH")
+    lblNyEq     = f_sync_lvl_label(lblNyEq,     showNyHL and showLvlLabels and nyStarted,     nyMid,    lblBar, nyCol,   "NY EQ")
+    lblNyLow    = f_sync_lvl_label(lblNyLow,    showNyHL and showLvlLabels and nyStarted,     nyLow,    lblBar, nyCol,   "NYL")
 
 inTradeSess = not useSessGate or session(tradeSess, tzStr)
+
+// ============================================================================
+// 3B. BUY-SIDE & SELL-SIDE LIQUIDITY (4H & DAILY, NON-REPAINTING)
+// ============================================================================
+f_mtf_pivots(tf, plen) =>
+    ph = tf(tf, pivotHigh(high, plen, plen), live = true)
+    pl = tf(tf, pivotLow(low, plen, plen), live = true)
+    [ph, pl]
+
+[h4Ph, h4Pl] = f_mtf_pivots("240", liqPivLen)
+[d1Ph, d1Pl] = f_mtf_pivots("D",   liqPivLen)
+
+col4hBslLine = fade(#00b0ff, 80)
+col4hBslFill = fade(#00b0ff, 14)
+col4hSslLine = fade(#ff5252, 80)
+col4hSslFill = fade(#ff5252, 14)
+
+colD1BslLine = #0d47a1
+colD1BslFill = fade(#1a237e, 26)
+colD1SslLine = #b71c1c
+colD1SslFill = fade(#880e4f, 26)
+
+keep h4BslP = []
+keep h4BslB = []
+keep h4BslL = []
+keep h4BslT = []
+
+keep h4SslP = []
+keep h4SslB = []
+keep h4SslL = []
+keep h4SslT = []
+
+keep d1BslP = []
+keep d1BslB = []
+keep d1BslL = []
+keep d1BslT = []
+
+keep d1SslP = []
+keep d1SslB = []
+keep d1SslL = []
+keep d1SslT = []
+
+keep eqBoxes = []
+
+f_liq_prune(prices, bars, lines, lbls, maxKeep) =>
+    while prices.size > maxKeep
+        prices.shift()
+        bars.shift()
+        l  = lines.shift()
+        lb = lbls.shift()
+        if not na(l)
+            l.remove()
+        if not na(lb)
+            lb.remove()
+
+f_liq_add(price, pivotBar, prices, bars, lines, lbls, maxKeep, lCol, tag, enabled, widthPx) =>
+    if enabled and not na(price)
+        isDup = false
+        n = prices.size
+        if n > 0
+            lastP = prices.get(n - 1)
+            lastB = bars.get(n - 1)
+            if abs(price - lastP) <= tick * 2 and abs(pivotBar - lastB) <= 2
+                isDup = true
+        if not isDup
+            prices.push(price)
+            bars.push(pivotBar)
+            ln = segment(pivotBar, price, index + liqExtendBars, price, color = lCol, width = widthPx, style = 'dashed')
+            lines.push(ln)
+            lb = na
+            if showLiqLabels
+                lb = label(tag + " " + price(price), price, x = index + liqExtendBars, color = lCol, place = 'right', shape = 'tag', textColor = white, size = 's')
+            lbls.push(lb)
+            f_liq_prune(prices, bars, lines, lbls, maxKeep)
+
+h4PivotBar = max(0, index - liqPivLen * 2)
+d1PivotBar = max(0, index - liqPivLen * 4)
+
+if showLiq
+    if show4hLiq
+        if not na(h4Ph)
+            f_liq_add(h4Ph, h4PivotBar, h4BslP, h4BslB, h4BslL, h4BslT, liqMaxKeep, col4hBslLine, "4H BSL", true, 1)
+        if not na(h4Pl)
+            f_liq_add(h4Pl, h4PivotBar, h4SslP, h4SslB, h4SslL, h4SslT, liqMaxKeep, col4hSslLine, "4H SSL", true, 1)
+    if showDailyLiq
+        if not na(d1Ph)
+            f_liq_add(d1Ph, d1PivotBar, d1BslP, d1BslB, d1BslL, d1BslT, liqMaxKeep, colD1BslLine, "D BSL", true, 2)
+        if not na(d1Pl)
+            f_liq_add(d1Pl, d1PivotBar, d1SslP, d1SslB, d1SslL, d1SslT, liqMaxKeep, colD1SslLine, "D SSL", true, 2)
+
+f_liq_refresh_lines(prices, bars, lines, lbls, active) =>
+    n = lines.size
+    if n > 0
+        for i = 0 to n - 1
+            ln = lines.get(i)
+            lb = lbls.get(i)
+            p  = prices.get(i)
+            b  = bars.get(i)
+            if active and showLiq
+                endB = index + liqExtendBars
+                ln.x1 = b; ln.y1 = p
+                ln.x2 = endB; ln.y2 = p
+                if not na(lb)
+                    lb.x = endB; lb.price = p
+            else
+                ln.x1 = b; ln.y1 = na
+                ln.x2 = b; ln.y2 = na
+                if not na(lb)
+                    lb.x = b; lb.price = na
+
+f_draw_eq_zones(prices, bars, tol, fillCol, borderCol, tag) =>
+    n = prices.size
+    if n >= 2
+        for i = 0 to n - 2
+            p1 = prices.get(i)
+            b1 = bars.get(i)
+            for j = i + 1 to n - 1
+                p2 = prices.get(j)
+                b2 = bars.get(j)
+                if abs(p1 - p2) <= tol
+                    topP = max(p1, p2) + tol * 0.25
+                    botP = min(p1, p2) - tol * 0.25
+                    leftB  = min(b1, b2)
+                    rightB = index + liqExtendBars
+                    bx = box(leftB, topP, rightB, botP, color = fillCol, text = tag, border = borderCol, width = 1, size = 'xs', textColor = white)
+                    eqBoxes.push(bx)
 
 // ============================================================================
 // 4. EMA BIAS, PERSISTENT CROSS STATE & KEY LEVEL ARRAY
@@ -403,6 +534,26 @@ ema33  = ema(close, instLen)
 ema50  = ema(close, midLen)
 ema200 = ema(close, longLen)
 atr    = max(atr(atrLen), tick)
+
+if isLast
+    eqTol = max(atr * eqTolAtr, tick * 3)
+    f_liq_refresh_lines(h4BslP, h4BslB, h4BslL, h4BslT, show4hLiq)
+    f_liq_refresh_lines(h4SslP, h4SslB, h4SslL, h4SslT, show4hLiq)
+    f_liq_refresh_lines(d1BslP, d1BslB, d1BslL, d1BslT, showDailyLiq)
+    f_liq_refresh_lines(d1SslP, d1SslB, d1SslL, d1SslT, showDailyLiq)
+
+    while eqBoxes.size > 0
+        oldB = eqBoxes.shift()
+        if not na(oldB)
+            oldB.remove()
+
+    if showLiq and showEqZones
+        if show4hLiq
+            f_draw_eq_zones(h4BslP, h4BslB, eqTol, col4hBslFill, col4hBslLine, "4H EQH")
+            f_draw_eq_zones(h4SslP, h4SslB, eqTol, col4hSslFill, col4hSslLine, "4H EQL")
+        if showDailyLiq
+            f_draw_eq_zones(d1BslP, d1BslB, eqTol, colD1BslFill, colD1BslLine, "D EQH")
+            f_draw_eq_zones(d1SslP, d1SslB, eqTol, colD1SslFill, colD1SslLine, "D EQL")
 
 bullEma = ema9 > ema21
 bearEma = ema9 < ema21
@@ -419,7 +570,6 @@ else if crossSell
 newBuyCross  = crossBuy and nz(crossState[1], 0) != 1
 newSellCross = crossSell and nz(crossState[1], 0) != -1
 
-// Reuse single persistent array instead of allocating on every bar
 keep keyLevels = []
 keyLevels.clear()
 if showYdHL
@@ -449,6 +599,21 @@ if showNyHL and nyStarted
     keyLevels.push(nyHigh)
     keyLevels.push(nyMid)
     keyLevels.push(nyLow)
+if showLiq and includeLiqInTP
+    if show4hLiq
+        if h4BslP.size > 0
+            for i = 0 to h4BslP.size - 1
+                keyLevels.push(h4BslP.get(i))
+        if h4SslP.size > 0
+            for i = 0 to h4SslP.size - 1
+                keyLevels.push(h4SslP.get(i))
+    if showDailyLiq
+        if d1BslP.size > 0
+            for i = 0 to d1BslP.size - 1
+                keyLevels.push(d1BslP.get(i))
+        if d1SslP.size > 0
+            for i = 0 to d1SslP.size - 1
+                keyLevels.push(d1SslP.get(i))
 
 f_calc_target(isLong, entryPrice, stopPrice, lvls, atrVal) =>
     nextLvl = na
@@ -557,7 +722,6 @@ f_themed(c, isLight, lightCap, darkFloor) =>
     else
         c
 
-// Pre-compute bull & bear theme colors ONCE instead of every bar
 keep lightBg        = f_brightness(chartBackground) >= 128.0
 rawBull        = colorPreset == "Classic" ? #00ff00 : colorPreset == "Aqua" ? #00d4ff : colorPreset == "Cosmic" ? #49ffce : colorPreset == "Cyber" ? #00cccc : colorPreset == "Neon" ? #ffff00 : bullCustomInput
 rawBear        = colorPreset == "Classic" ? #ff0000 : colorPreset == "Aqua" ? #ff8c00 : colorPreset == "Cosmic" ? #9932cc : colorPreset == "Cyber" ? #ff6600 : colorPreset == "Neon" ? #ff00ff : bearCustomInput
@@ -596,7 +760,7 @@ if not na(srcInput)
     cov10      = pred10 - gainVelo * pred00
     cov11      = pred11 - gainVelo * pred01
 
-typicalError = rma(abs(innovation), errorLen) * 1.2533141373 // sqrt(pi / 2)
+typicalError = rma(abs(innovation), errorLen) * 1.2533141373
 upperChannel = level + typicalError * channelMult
 lowerChannel = level - typicalError * channelMult
 wickTest     = triggerInput == "Wick"
@@ -640,7 +804,6 @@ line(showEma200 ? ema200 : na, "200 EMA",              color = red,    width = 2
 
 fill(pFast, pSlow, color = showEmaFill and showEma9 and showEma21 ? (bullEma ? fade(#4a9cf9, 28) : bearEma ? fade(#ef5350, 12) : na) : na, name = "9/21 EMA Cloud")
 
-// Kalman visuals
 lineColor = trendState == -1 ? bearLineColor : bullLineColor
 softColor = trendState == -1 ? bearSoftColor : bullSoftColor
 labelText = trendState == -1 ? bearLabelText : bullLabelText
@@ -663,148 +826,8 @@ if showKalman and labelsInput and bullishSignal
 if showKalman and labelsInput and bearishSignal
     label("▼", channelLine, color = lineColor, place = 'above', shape = 'tag', textColor = labelText, size = 's')
 
-// 9/21 Cloud Cross labels (format timestamp ONLY when a signal fires)
 confBuyCross  = newBuyCross  and isClosed
 confSellCross = newSellCross and isClosed
 
 if showCrossSig and (confBuyCross or confSellCross)
-    stampTxt = dateText(time, "HH:mm:ss\nd MMM yyyy", tzStr)
-    if confBuyCross
-        label(stampTxt + "\nBuy", color = rgb(0, 30, 255), place = 'below', shape = 'tag', textColor = white, size = 'm')
-    if confSellCross
-        label(stampTxt + "\nSell", color = rgb(255, 0, 0), place = 'above', shape = 'tag', textColor = white, size = 'm')
-
-mark(longSignal and showBrArrows, rgb(0, 30, 255), shape = 'up', place = 'below', size = 'm', name = "9/21 B&R Long")
-mark(shortSignal and showBrArrows, rgb(255, 0, 0), shape = 'down', place = 'above', size = 'm', name = "9/21 B&R Short")
-
-// Unified Entry / SL / TP
-keep entryLine       = na
-keep slLine          = na
-keep tpLine          = na
-keep entryLbl        = na
-keep slLbl           = na
-keep tpLbl           = na
-keep activeTargetDir = 0
-entColor        = gray
-slColor         = rgb(220, 0, 0)
-tpColor         = rgb(0, 20, 140)
-
-if showTargets and ((confBuyCross and activeTargetDir == -1) or (confSellCross and activeTargetDir == 1))
-    entryLine.remove()
-    slLine.remove()
-    tpLine.remove()
-    entryLbl.remove()
-    slLbl.remove()
-    tpLbl.remove()
-    entryLine       = na
-    slLine          = na
-    tpLine           = na
-    entryLbl        = na
-    slLbl           = na
-    tpLbl           = na
-    activeTargetDir = 0
-
-drawTargets = false
-targetIsBr  = false
-targetDir   = 0
-drawEntry   = na
-drawStop    = na
-drawTarget  = na
-
-if longSignal
-    drawTargets = true
-    targetIsBr  = true
-    targetDir   = 1
-    drawEntry   = close
-    drawStop    = sigStop
-    drawTarget  = sigTarget
-else if shortSignal
-    drawTargets = true
-    targetIsBr  = true
-    targetDir   = -1
-    drawEntry   = close
-    drawStop    = sigStop
-    drawTarget  = sigTarget
-else if confBuyCross
-    drawTargets = true
-    targetIsBr  = false
-    targetDir   = 1
-    drawEntry   = close
-    drawStop    = lowest(low, crossSwing) - atr * slBufferAtr
-    drawTarget  = f_calc_target(true, close, drawStop, keyLevels, atr)
-else if confSellCross
-    drawTargets = true
-    targetIsBr  = false
-    targetDir   = -1
-    drawEntry   = close
-    drawStop    = highest(high, crossSwing) + atr * slBufferAtr
-    drawTarget  = f_calc_target(false, close, drawStop, keyLevels, atr)
-
-if showTargets and drawTargets
-    entryLine.remove()
-    slLine.remove()
-    tpLine.remove()
-    entryLbl.remove()
-    slLbl.remove()
-    tpLbl.remove()
-    endBar = index + 12
-    srcTag = targetIsBr ? " (B&R)" : " (X)"
-    entryLine = segment(index, drawEntry, endBar, drawEntry, 1, color = entColor, style = 'solid')
-    slLine    = segment(index, drawStop, endBar, drawStop, 2, color = slColor, style = 'dashed')
-    tpLine    = segment(index, drawTarget, endBar, drawTarget, 2, color = tpColor, style = 'dashed')
-    entryLbl  = label("ENTRY" + srcTag + " " + price(drawEntry), drawEntry, x = endBar, color = opacity(entColor, 85), place = 'right', shape = 'tag', textColor = white, size = 'm')
-    slLbl     = label("SL"    + srcTag + " " + price(drawStop), drawStop, x = endBar, color = opacity(slColor, 85), place = 'right', shape = 'tag', textColor = white, size = 'm')
-    tpLbl     = label("TP"    + srcTag + " " + price(drawTarget), drawTarget, x = endBar, color = white, place = 'right', shape = 'tag', textColor = tpColor, size = 'm')
-    activeTargetDir = targetDir
-
-// Unified status table (only runs on last bar)
-keep stTbl = table('top right', borderWidth = 1)
-if isLast
-    biasTxt   = bullEma ? "9 Above 21 (BUY)" : bearEma ? "9 Below 21 (SELL)" : "FLAT"
-    biasBg    = bullEma ? rgb(0, 20, 140) : bearEma ? rgb(220, 0, 0) : fade(gray, 65)
-    holdTxt   = crossState == 1 ? "HOLD BUY" : crossState == -1 ? "HOLD SELL" : "WAIT CROSS"
-    holdBg    = crossState == 1 ? rgb(0, 20, 140) : crossState == -1 ? rgb(220, 0, 0) : fade(gray, 65)
-    armTxt    = setupState == 1 ? "RETEST LONG" : setupState == -1 ? "RETEST SHORT" : "WAIT BREAK"
-    kalmanTxt = trendState == 1 ? "BULLISH" : trendState == -1 ? "BEARISH" : "WAIT"
-    kalmanBg  = trendState == 0 ? fade(gray, 65) : opacity(lineColor, 85)
-
-    stTbl.set(0, 0, "EMA Bias", color = white, background = fade(#363A45, 75), size = 'm')
-    stTbl.set(1, 0, biasTxt, color = white, background = biasBg, size = 'm')
-    stTbl.set(0, 1, "Cloud State", color = white, background = fade(#363A45, 75), size = 'm')
-    stTbl.set(1, 1, holdTxt, color = white, background = holdBg, size = 'm')
-    stTbl.set(0, 2, "Setup", color = white, background = fade(#363A45, 75), size = 'm')
-    stTbl.set(1, 2, armTxt, color = white, background = fade(#363A45, 60), size = 'm')
-    stTbl.set(0, 3, "Kalman Trend", color = white, background = fade(#363A45, 75), size = 'm')
-    stTbl.set(1, 3, kalmanTxt, color = trendState == 0 ? white : labelText, background = kalmanBg, size = 'm')
-
-// ============================================================================
-// 8. ALERTS
-// ============================================================================
-alert(newBuyCross, "cxfx 9/21 Cloud flipped BUY.", name = "9/21 Cloud Cross BUY")
-alert(newSellCross, "cxfx 9/21 Cloud flipped SELL.", name = "9/21 Cloud Cross SELL")
-alert(longSignal, "cxfx 9/21 B&R triggered LONG setup.", name = "9/21 Break & Retest Long")
-alert(shortSignal, "cxfx 9/21 B&R triggered SHORT setup.", name = "9/21 Break & Retest Short")
-alert(bullishSignal, "Kalman Velocity Trend Channel: BULLISH trend confirmed on {{exchange}}:{{ticker}} - {{interval}}", name = "Kalman Bullish Trend")
-alert(bearishSignal, "Kalman Velocity Trend Channel: BEARISH trend confirmed on {{exchange}}:{{ticker}} - {{interval}}", name = "Kalman Bearish Trend")
-alert(trendChanged, "Kalman Velocity Trend Channel: TREND change confirmed on {{exchange}}:{{ticker}} - {{interval}}", name = "Kalman Any Trend Change")
-
-if isClosed and (newBuyCross or newSellCross or longSignal or shortSignal)
-    alertStamp = dateText(time, "HH:mm:ss\nd MMM yyyy", tzStr)
-    if newBuyCross
-        alert(alertStamp + "\nBuy")
-    if newSellCross
-        alert(alertStamp + "\nSell")
-    if longSignal
-        alert(alertStamp + "\nBuy (B&R)")
-    if shortSignal
-        alert(alertStamp + "\nSell (B&R)")
-
-if isLive and (bullishSignal or bearishSignal)
-    symbolText = exchange + ":" + ticker + " - " + timeframe
-    levelText  = "Channel line at " + price(channelLine) + ", Kalman basis at " + price(level) + ", velocity at " + text(velocity, "0.########") + " per bar."
-    if bullishSignal
-        alert("Kalman Velocity Trend Channel: bullish trend confirmed with " + (wickTest ? "a high" : "a close") + " above the channel line on " + symbolText + ". " + levelText)
-    if bearishSignal
-        alert("Kalman Velocity Trend Channel: bearish trend confirmed with " + (wickTest ? "a low" : "a close") + " below the channel line on " + symbolText + ". " + levelText)
-
-// END OF THE SHENANIGANS
+    stampTxt = dateText(time, "yyyy-MM-dd'T'HH:mm:ssZ")
